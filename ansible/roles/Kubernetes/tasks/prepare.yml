@@ -53,6 +53,7 @@
       - gpg
       - vim
       - software-properties-common
+      - iptables-persistent
     state: present
     update_cache: yes
 
