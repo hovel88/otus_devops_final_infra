@@ -143,6 +143,7 @@ clear-terraform-job:
   when: manual
   needs:
     - job: deploy-terraform-job
+    - job: build-terraform-job
   image: $TF_IMAGE
   tags:
     - docker
