@@ -1,0 +1,6 @@
+---
+
+env: production
+control_plane_endpoint: production-kuber-cluster
+monitor_endpoint: production-monitor
+storage_endpoint: production-storage
