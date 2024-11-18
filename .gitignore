@@ -12,3 +12,5 @@ __pycache__/
 .terraform.lock.hcl
 
 *.log
+
+inventory/*

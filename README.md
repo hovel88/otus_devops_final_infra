@@ -1,5 +1,29 @@
 # Управление инфраструктурой для разворачивания микросервисного приложения для сокращения URL-ссылок
 
+## Основные моменты
+
+Необходимо в CI для проекта задать ряд переменных окружения:
+
+| имя в GitLab CI | имя в .gitlab-ci.yml | примечание |
+|---|---|---|
+| `CI_S3_ACCESS_KEY` | **AWS_ACCESS_KEY_ID** | статический ключ для сервисного аккаунта для доступа к S3 Object Storage, он же **ACCESS_KEY** из текста ниже |
+| `CI_S3_SECRET_KEY` | **AWS_SECRET_ACCESS_KEY** | токен для сервисного аккаунта для доступа к S3 Object Storage, он же **SECRET_KEY** из текста ниже |
+| `CI_YC_TOKEN` | **YC_TOKEN** | токен доступа к инфраструктуре YC, он же **YC_TOKEN** из текста ниже |
+| `CI_YC_ZONE` | **YC_ZONE** | наименование зоны доступности в YC, он же **YC_ZONE** из текста ниже |
+| `CI_YC_CLOUD_ID` | **YC_CLOUD_ID** | идентификатор облака в YC, он же **YC_CLOUD_ID** из текста ниже |
+| `CI_YC_FOLDER_ID` | **YC_FOLDER_ID** | идентификатор каталога в YC, он же **YC_FOLDER_ID** из текста ниже |
+| `CI_TF_RC_FILE` | **TF_RC_FILE** | идентификатор каталога в YC, он же **YC_FOLDER_ID** из текста ниже |
+
+переменная `TF_ROOT` будет уточнена в зависимости от того, в какой Git-ветке производится запуск скрипта **.gitlab-ci.yml**:
+
+* если запуск из Git-ветки **production**, то `TF_ROOT="${CI_PROJECT_DIR}/terraform/environments/production"`
+* если запуск из Git-ветки **staging**, то `TF_ROOT="${CI_PROJECT_DIR}/terraform/environments/staging"`
+* для других Git-веток workflow НЕ БУДЕТ ЗАПУЩЕН
+
+---
+---
+---
+
 ## Подготовка
 
 * на локальной машине устанавливается Terraform по [инструкции](https://yandex.cloud/ru/docs/tutorials/infrastructure-management/terraform-quickstart)
@@ -170,3 +194,8 @@ ansible-playbook playbook.yaml -l production --vault-password-file ansible-vault
 ```
 
 Работа с настроенными ВМ производится через подготовленный Terraform'ом файл динамического инвентаря
+
+
+
+export ACCESS_KEY="YCAJEBM2hwmBeBxBhFLmAgXFh"
+export SECRET_KEY="YCPtBBOBe71TzMyWYlx4ldz5s62a-kWrv7YyJu6A"

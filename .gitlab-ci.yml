@@ -1,0 +1,155 @@
+stages:
+  - pre-clear
+  - build
+  - deploy
+  - configure
+  - post-clear
+
+variables:
+  AWS_ACCESS_KEY_ID: ${CI_S3_ACCESS_KEY}
+  AWS_SECRET_ACCESS_KEY: ${CI_S3_SECRET_KEY}
+  YC_TOKEN: ${CI_YC_TOKEN}
+  YC_ZONE: ${CI_YC_ZONE}
+  YC_CLOUD_ID: ${CI_YC_CLOUD_ID}
+  YC_FOLDER_ID: ${CI_YC_FOLDER_ID}
+  ANS_IMAGE: "williamyeh/ansible:alpine3"
+  ANS_ROOT: "${CI_PROJECT_DIR}/ansible"
+  TF_IMAGE: "registry.gitlab.com/gitlab-org/terraform-images/branches/v1-7-1-1.6:f855dbc07de8afabdbcedccc675174e56170a346"
+  TF_RC_FILE: ${CI_TF_RC_FILE}
+  TF_ROOT: ""
+  ENVIRONMENT_NAME: ""
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'production'
+      variables:
+        TF_ROOT: "${CI_PROJECT_DIR}/terraform/environments/production"
+        ENVIRONMENT_NAME: "production"
+    - if: $CI_COMMIT_BRANCH == 'staging'
+      variables:
+        TF_ROOT: "${CI_PROJECT_DIR}/terraform/environments/staging"
+        ENVIRONMENT_NAME: "staging"
+
+# -------------------------------------------------------------------
+# --------------------------- pre-clear -----------------------------
+# -------------------------------------------------------------------
+
+destroy-old-infra-job:
+  stage: pre-clear
+  rules:
+    - allow_failure: true
+  when: manual
+  tags:
+    - docker
+  script:
+    - echo "change working dir to '$TF_ROOT/'"
+    - cd ${TF_ROOT}
+    - cat ${TF_RC_FILE} > ~/.terraformrc
+    - gitlab-terraform init -reconfigure -backend-config="access_key=$AWS_ACCESS_KEY_ID" -backend-config="secret_key=$AWS_SECRET_ACCESS_KEY"
+    - gitlab-terraform destroy
+
+# -------------------------------------------------------------------
+# --------------------------- build ---------------------------------
+# -------------------------------------------------------------------
+
+build-terraform-job:
+  stage: build
+  when: on_success
+  needs:
+    - job: destroy-old-infra-job
+  image: $TF_IMAGE
+  tags:
+    - docker
+  script:
+    - echo "change working dir to '$TF_ROOT/'"
+    - cd ${TF_ROOT}
+    - cat ${TF_RC_FILE} > ~/.terraformrc
+    - gitlab-terraform validate
+    - gitlab-terraform plan
+    - gitlab-terraform plan-json
+  artifacts:
+    # указываем имя архива с артефактами
+    name: terraform-plan-result
+    paths:
+      - ${TF_ROOT}/
+    reports:
+      terraform: ${TF_ROOT}/plan.json
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- deploy --------------------------------
+# -------------------------------------------------------------------
+
+deploy-terraform-job:
+  stage: deploy
+  when: on_success
+  needs:
+    - job: build-terraform-job
+  image: $TF_IMAGE
+  tags:
+    - docker
+  script:
+    - echo "change working dir to '$TF_ROOT/'"
+    - cd ${TF_ROOT}
+    - cat ${TF_RC_FILE} > ~/.terraformrc
+    - gitlab-terraform apply
+  dependencies:
+    - build-terraform-job
+  artifacts:
+    # указываем имя архива с артефактами
+    name: terraform-apply-result
+    paths:
+      - ${CI_PROJECT_DIR}/inventory/${ENVIRONMENT_NAME}
+      - ${CI_PROJECT_DIR}/resources.${ENVIRONMENT_NAME}.yml
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- configure -----------------------------
+# -------------------------------------------------------------------
+
+configure-ansible-job:
+  stage: configure
+  when: delayed
+  start_in: 90 seconds
+  needs:
+    - job: deploy-terraform-job
+  image: $ANS_IMAGE
+  tags:
+    - docker
+  variables:
+    ANSIBLE_ROLES_PATH: '${CI_PROJECT_DIR}/ansible/roles'
+    ANSIBLE_VAULT_PASSWORD_FILE: '${CI_PROJECT_DIR}/ansible/ansible-vault.txt'
+  script:
+    - echo "change working dir to '$ANS_ROOT/'"
+    - cd ${ANS_ROOT}
+    - ansible --version
+    - ansible-playbook playbook.yml --diff --check --vault-password-file ansible-vault.txt -l ${ENVIRONMENT_NAME}
+    - mv ${ANS_ROOT}/ansible.log ${ANS_ROOT}/ansible.${ENVIRONMENT_NAME}.log
+  dependencies:
+    - deploy-terraform-job
+  artifacts:
+    # указываем имя архива с артефактами
+    name: ansible-playbook-result
+    paths:
+      - ${ANS_ROOT}/ansible.${ENVIRONMENT_NAME}.log
+    expire_in: 12h
+
+# -------------------------------------------------------------------
+# --------------------------- clear ---------------------------------
+# -------------------------------------------------------------------
+
+clear-terraform-job:
+  stage: post-clear
+  when: manual
+  needs:
+    - job: deploy-terraform-job
+  image: $TF_IMAGE
+  tags:
+    - docker
+  script:
+    - echo "change working dir to '$TF_ROOT/'"
+    - cd ${TF_ROOT}
+    - cat ${TF_RC_FILE} > ~/.terraformrc
+    - gitlab-terraform destroy
+  dependencies:
+    - build-terraform-job
