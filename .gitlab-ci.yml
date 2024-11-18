@@ -6,14 +6,13 @@ stages:
   - post-clear
 
 variables:
+  SSH_PRIVATE_KEY: ${CI_SSH_PRIVATE_KEY}
   AWS_ACCESS_KEY_ID: ${CI_S3_ACCESS_KEY}
   AWS_SECRET_ACCESS_KEY: ${CI_S3_SECRET_KEY}
   YC_TOKEN: ${CI_YC_TOKEN}
   YC_ZONE: ${CI_YC_ZONE}
   YC_CLOUD_ID: ${CI_YC_CLOUD_ID}
   YC_FOLDER_ID: ${CI_YC_FOLDER_ID}
-  ANS_IMAGE: "williamyeh/ansible:alpine3"
-  ANS_ROOT: "${CI_PROJECT_DIR}/ansible"
   TF_IMAGE: "registry.gitlab.com/gitlab-org/terraform-images/branches/v1-7-1-1.6:f855dbc07de8afabdbcedccc675174e56170a346"
   TF_RC_FILE: ${CI_TF_RC_FILE}
   TF_ROOT: ""
@@ -39,6 +38,7 @@ destroy-old-infra-job:
   rules:
     - allow_failure: true
   when: manual
+  image: ${TF_IMAGE}
   tags:
     - docker
   script:
@@ -57,7 +57,7 @@ build-terraform-job:
   when: on_success
   needs:
     - job: destroy-old-infra-job
-  image: $TF_IMAGE
+  image: ${TF_IMAGE}
   tags:
     - docker
   script:
@@ -85,7 +85,7 @@ deploy-terraform-job:
   when: on_success
   needs:
     - job: build-terraform-job
-  image: $TF_IMAGE
+  image: ${TF_IMAGE}
   tags:
     - docker
   script:
@@ -113,17 +113,32 @@ configure-ansible-job:
   start_in: 90 seconds
   needs:
     - job: deploy-terraform-job
-  image: $ANS_IMAGE
+  image: python:3.10-slim
   tags:
     - docker
   variables:
-    ANSIBLE_ROLES_PATH: '${CI_PROJECT_DIR}/ansible/roles'
-    ANSIBLE_VAULT_PASSWORD_FILE: '${CI_PROJECT_DIR}/ansible/ansible-vault.txt'
+    ANS_ROOT: ${CI_PROJECT_DIR}/ansible
+  before_script:
+    - echo "prepare Ansible"
+    - python3 -m pip install --user ansible
+    - export PATH=$HOME/.local/bin:$PATH
+    - echo "prepare SSH keys"
+    - which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+    - ssh-keyscan $CI_SERVER_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
+    - echo "current PATH='$PATH'"
     - echo "change working dir to '$ANS_ROOT/'"
     - cd ${ANS_ROOT}
+    - chmod 755 ${ANS_ROOT}
+    - export ANSIBLE_CONFIG=./ansible.cfg
     - ansible --version
-    - ansible-playbook playbook.yml --diff --check --vault-password-file ansible-vault.txt -l ${ENVIRONMENT_NAME}
+    - ansible-playbook playbook.yaml --diff --vault-password-file ansible-vault.txt -l ${ENVIRONMENT_NAME}
     - mv ${ANS_ROOT}/ansible.log ${ANS_ROOT}/ansible.${ENVIRONMENT_NAME}.log
   dependencies:
     - deploy-terraform-job
@@ -135,7 +150,7 @@ configure-ansible-job:
     expire_in: 12h
 
 # -------------------------------------------------------------------
-# --------------------------- clear ---------------------------------
+# --------------------------- post-clear ----------------------------
 # -------------------------------------------------------------------
 
 clear-terraform-job:
@@ -144,7 +159,7 @@ clear-terraform-job:
   needs:
     - job: deploy-terraform-job
     - job: build-terraform-job
-  image: $TF_IMAGE
+  image: ${TF_IMAGE}
   tags:
     - docker
   script:

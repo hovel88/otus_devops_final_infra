@@ -9,17 +9,13 @@
     regexp: swap
     state: absent
 
-- name: Create an empty file for Kubernetes module load
-  ansible.builtin.file:
-    path: '/etc/modules-load.d/kubernetes.conf'
-    state: touch
-    owner: root
-    group: root
-    mode: '0644'
-
 - name: Add kernel modules for Kubernetes
   ansible.builtin.blockinfile:
     path: '/etc/modules-load.d/kubernetes.conf'
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
     block: |
       br_netfilter
       overlay
@@ -27,22 +23,17 @@
 - name: Apply modprobe
   ansible.builtin.command: modprobe br_netfilter overlay
 
-- name: Create an empty file for Kubernetes sysctl params
-  ansible.builtin.file:
+- name: Configure sysctl params for Kubernetes to enable network settings
+  ansible.builtin.blockinfile:
     path: '/etc/sysctl.d/99-kubernetes-cri.conf'
-    state: touch
+    create: true
     owner: root
     group: root
     mode: '0644'
-
-- name: Configure sysctl params for Kubernetes to enable network settings
-  ansible.builtin.lineinfile:
-    path: '/etc/sysctl.d/99-kubernetes-cri.conf'
-    line: "{{ item }}"
-  loop:
-    - 'net.bridge.bridge-nf-call-iptables  = 1'
-    - 'net.bridge.bridge-nf-call-ip6tables = 1'
-    - 'net.ipv4.ip_forward                 = 1'
+    block: |
+      net.bridge.bridge-nf-call-iptables  = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward                 = 1
 
 - name: Apply sysctl params without reboot
   ansible.builtin.command: sysctl --system
@@ -62,7 +53,6 @@
       - gpg
       - vim
       - software-properties-common
-      - iptables-persistent
     state: present
     update_cache: yes
 
