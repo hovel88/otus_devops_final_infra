@@ -23,6 +23,14 @@
 * если запуск из Git-ветки **staging**, то `TF_ROOT="${CI_PROJECT_DIR}/terraform/environments/staging"`
 * для других Git-веток workflow НЕ БУДЕТ ЗАПУЩЕН
 
+Pipeline будет состоять из 5 стадий:
+
+* `pre-clear` - **только в ручном режиме, подтверждать должен оператор** - тут запустится Terraform и удалит старую развернутую структуру, если она есть
+* `build` - **в автоматическом режиме, после завершения `pre-clear`** - выполняется верификация конфигурации Terraform и подготовка плана
+* `deploy` - **в автоматическом режиме, после завершения `build`** - выполняется развертывание инфраструктуры в указанном окружении (production или staging)
+* `configure` - **в автоматическом режиме, после завершения `deploy`** - выполняется последующая настройка ВМ скриптом Ansible
+* `post-clear` - **только в ручном режиме, подтверждать должен оператор** - позволяет уничтожить развернутую инфраструктуру из того же пайплайна
+
 ---
 ---
 ---
@@ -193,12 +201,7 @@ Terraform генерирует инфраструктуру:
 
 ```bash
 cd ansible/
-ansible-playbook playbook.yaml -l production --vault-password-file ansible-vault.txt
+ansible-playbook playbook.yaml -l production --diff --vault-password-file ansible-vault.txt
 ```
 
 Работа с настроенными ВМ производится через подготовленный Terraform'ом файл динамического инвентаря
-
-
-
-export ACCESS_KEY="YCAJEBM2hwmBeBxBhFLmAgXFh"
-export SECRET_KEY="YCPtBBOBe71TzMyWYlx4ldz5s62a-kWrv7YyJu6A"
