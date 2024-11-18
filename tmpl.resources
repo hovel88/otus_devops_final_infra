@@ -1,0 +1,37 @@
+ssh_resources:
+  - name: bastion host
+    ssh: "${bastion_ssh}"
+
+  - name: monitor host
+    ssh: "${monitor_ssh}"
+
+  - name: storage host
+    ssh: "${storage_ssh}"
+
+  - name: master 1 node
+    ssh: "${master_1_ssh}"
+
+  - name: worker 1 node
+    ssh: "${worker_1_ssh}"
+
+  - name: worker 2 node
+    ssh: "${worker_2_ssh}"
+
+web_resources:
+  - name: monitor - Grafana
+    url: "${monitor_grafana_url}"
+
+  - name: monitor - Alertmanager
+    url: "${monitor_alertmanager_url}"
+
+  - name: monitor - Prometheus
+    url: "${monitor_prometheus_url}"
+
+  - name: monitor - Jeager
+    url: "${monitor_jeager_url}"
+
+  - name: kubernetes - Dashboard
+    url: "${kubernetes_dashboard_url}"
+
+  - name: application - Front
+    url: "${app_front_url}"
