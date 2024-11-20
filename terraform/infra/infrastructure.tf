@@ -540,9 +540,11 @@ resource "local_file" "hosts_ini" {
 }
 
 resource "local_file" "resource_urls_ini" {
-    filename = "../../../resources.${var.env}.yml"
+    filename = "../../../resources.${var.env}.json"
     content  = templatefile("../../../tmpl.resources",
         {
+            kubernetes_nlb_domain = "${module.nlb_kuber_public_ip.address}.nip.io"
+
             monitor_grafana_url      = "http://${module.nlb_monitor_public_ip.address}.nip.io:3000/"
             monitor_alertmanager_url = "http://${module.nlb_monitor_public_ip.address}.nip.io:9093/"
             monitor_prometheus_url   = "http://${module.nlb_monitor_public_ip.address}.nip.io:9090/"
