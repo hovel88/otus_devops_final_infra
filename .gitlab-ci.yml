@@ -17,6 +17,8 @@ variables:
   TF_RC_FILE: ${CI_TF_RC_FILE}
   TF_ROOT: ""
   ENVIRONMENT_NAME: ""
+  RESOURCES_FILE: ""
+  BUCKET_NAME: "url-shortener-terraform"
 
 workflow:
   rules:
@@ -24,10 +26,21 @@ workflow:
       variables:
         TF_ROOT: "${CI_PROJECT_DIR}/terraform/environments/production"
         ENVIRONMENT_NAME: "production"
+        RESOURCES_FILE: resources.production.json
     - if: $CI_COMMIT_BRANCH == 'staging'
       variables:
         TF_ROOT: "${CI_PROJECT_DIR}/terraform/environments/staging"
         ENVIRONMENT_NAME: "staging"
+        RESOURCES_FILE: resources.staging.json
+
+# AWSCLI TEMPLATE:
+.awscli_template: &awscli_template
+  before_script:
+    - echo "prepare AWS CLI"
+    - apk update && apk add aws-cli && rm -rf /var/cache/apk/*
+    - mkdir -p ~/.aws
+    - echo -e "[default]\n  aws_access_key_id = ${AWS_ACCESS_KEY_ID}\n  aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}\n" > ~/.aws/credentials
+    - echo -e "[default]\n  endpoint_url = https://storage.yandexcloud.net\n  region = ru-central1\n" > ~/.aws/config
 
 # -------------------------------------------------------------------
 # --------------------------- pre-clear -----------------------------
@@ -41,12 +54,16 @@ destroy-old-infra-job:
   image: ${TF_IMAGE}
   tags:
     - docker
+  <<: *awscli_template
   script:
     - echo "change working dir to '$TF_ROOT/'"
     - cd ${TF_ROOT}
     - cat ${TF_RC_FILE} > ~/.terraformrc
     - gitlab-terraform init -reconfigure -backend-config="access_key=$AWS_ACCESS_KEY_ID" -backend-config="secret_key=$AWS_SECRET_ACCESS_KEY"
     - gitlab-terraform destroy
+    - echo -e "{}\n" > ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - aws --version
+    - aws s3 cp ${CI_PROJECT_DIR}/${RESOURCES_FILE}  s3://${BUCKET_NAME}/${RESOURCES_FILE}
 
 # -------------------------------------------------------------------
 # --------------------------- build ---------------------------------
@@ -88,11 +105,14 @@ deploy-terraform-job:
   image: ${TF_IMAGE}
   tags:
     - docker
+  <<: *awscli_template
   script:
     - echo "change working dir to '$TF_ROOT/'"
     - cd ${TF_ROOT}
     - cat ${TF_RC_FILE} > ~/.terraformrc
     - gitlab-terraform apply
+    - aws --version
+    - aws s3 cp ${CI_PROJECT_DIR}/${RESOURCES_FILE}  s3://${BUCKET_NAME}/${RESOURCES_FILE}
   dependencies:
     - build-terraform-job
   artifacts:
@@ -100,7 +120,7 @@ deploy-terraform-job:
     name: terraform-apply-result
     paths:
       - ${CI_PROJECT_DIR}/inventory/${ENVIRONMENT_NAME}
-      - ${CI_PROJECT_DIR}/resources.${ENVIRONMENT_NAME}.yml
+      - ${CI_PROJECT_DIR}/${RESOURCES_FILE}
     expire_in: 12h
 
 # -------------------------------------------------------------------
@@ -162,10 +182,14 @@ clear-terraform-job:
   image: ${TF_IMAGE}
   tags:
     - docker
+  <<: *awscli_template
   script:
     - echo "change working dir to '$TF_ROOT/'"
     - cd ${TF_ROOT}
     - cat ${TF_RC_FILE} > ~/.terraformrc
     - gitlab-terraform destroy
+    - echo -e "{}\n" > ${CI_PROJECT_DIR}/${RESOURCES_FILE}
+    - aws --version
+    - aws s3 cp ${CI_PROJECT_DIR}/${RESOURCES_FILE}  s3://${BUCKET_NAME}/${RESOURCES_FILE}
   dependencies:
     - build-terraform-job
