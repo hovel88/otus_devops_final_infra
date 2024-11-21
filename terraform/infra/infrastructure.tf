@@ -385,7 +385,7 @@ module "dns_monitor_record" {
 
     env     = var.env
     zone_id = "${module.internal_dns.id}"
-    name    = "${var.env}-monitor.${module.internal_dns.zone}"
+    name    = "monitor.${module.internal_dns.zone}"
     data    = ["${module.monitor_host.ip_address}"]
 }
 
@@ -394,7 +394,7 @@ module "dns_storage_record" {
 
     env     = var.env
     zone_id = "${module.internal_dns.id}"
-    name    = "${var.env}-storage.${module.internal_dns.zone}"
+    name    = "storage.${module.internal_dns.zone}"
     data    = ["${module.storage_host.ip_address}"]
 }
 
@@ -544,6 +544,15 @@ resource "local_file" "resource_urls_ini" {
     content  = templatefile("../../../tmpl.resources",
         {
             kubernetes_nlb_domain = "${module.nlb_kuber_public_ip.address}.nip.io"
+
+            ssh_options = "-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ProxyCommand='ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 22 -W %h:%p -q bastion@${module.bastion_host.nat_ip_address}'"
+
+            bastion_user_host  = "bastion@${module.bastion_host.nat_ip_address}"
+            monitor_user_host  = "monitor@${module.monitor_host.ip_address}"
+            storage_user_host  = "storage@${module.storage_host.ip_address}"
+            master_1_user_host = "user@${module.kuber_master_1.ip_address}"
+            worker_1_user_host = "user@${module.kuber_worker_1.ip_address}"
+            worker_2_user_host = "user@${module.kuber_worker_2.ip_address}"
 
             monitor_grafana_url      = "http://${module.nlb_monitor_public_ip.address}.nip.io:3000/"
             monitor_alertmanager_url = "http://${module.nlb_monitor_public_ip.address}.nip.io:9093/"
