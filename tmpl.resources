@@ -28,5 +28,5 @@
     "worker_2_node": "${worker_2_user_host}"
   },
 
-  "ssh_options": "${ssh_options}"
+  "scp_options": "${scp_options}"
 }
