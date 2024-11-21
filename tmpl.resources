@@ -17,5 +17,16 @@
     "application_Front": "${app_front_url}"
   },
 
-  "kubernetes_domain": "${kubernetes_nlb_domain}"
+  "kubernetes_domain": "${kubernetes_nlb_domain}",
+
+  "user_hosts": {
+    "bastion_host": "${bastion_user_host}",
+    "monitor_host": "${monitor_user_host}",
+    "storage_host": "${storage_user_host}",
+    "master_1_node": "${master_1_user_host}",
+    "worker_1_node": "${worker_1_user_host}",
+    "worker_2_node": "${worker_2_user_host}"
+  },
+
+  "ssh_options": "${ssh_options}"
 }
