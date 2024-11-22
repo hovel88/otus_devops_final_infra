@@ -39,7 +39,22 @@ scrape_configs:
           env: '{{ env }}'
 {% endfor %}
 
-  - job_name: 'application'
+  - job_name: 'app_front'
     static_configs:
       - targets:
-        - 'front.{{ network_load_balancer_ip }}.nip.io'
+        - 'prom-front-{{ env }}.{{ network_load_balancer_ip }}.nip.io'
+
+  - job_name: 'app_auth'
+    static_configs:
+      - targets:
+        - 'prom-auth-{{ env }}.{{ network_load_balancer_ip }}.nip.io'
+
+  - job_name: 'app_cache'
+    static_configs:
+      - targets:
+        - 'prom-cache-{{ env }}.{{ network_load_balancer_ip }}.nip.io'
+
+  - job_name: 'app_keeper'
+    static_configs:
+      - targets:
+        - 'prom-keeper-{{ env }}.{{ network_load_balancer_ip }}.nip.io'
