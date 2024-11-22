@@ -557,7 +557,7 @@ resource "local_file" "resource_urls_ini" {
             monitor_prometheus_url   = "http://${module.nlb_monitor_public_ip.address}.nip.io:9090/"
             monitor_jeager_url       = "http://${module.nlb_monitor_public_ip.address}.nip.io:16686/"
             kubernetes_dashboard_url = "https://dashboard.${module.nlb_kuber_public_ip.address}.nip.io/"
-            app_front_url            = "https://front.${module.nlb_kuber_public_ip.address}.nip.io/"
+            app_front_url            = "https://front-${var.env}.${module.nlb_kuber_public_ip.address}.nip.io/"
 
             bastion_ssh  = "ssh bastion@${module.bastion_host.nat_ip_address}"
             monitor_ssh  = "ssh monitor@${module.monitor_host.ip_address} -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ProxyCommand='ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 22 -W %h:%p -q bastion@${module.bastion_host.nat_ip_address}'"

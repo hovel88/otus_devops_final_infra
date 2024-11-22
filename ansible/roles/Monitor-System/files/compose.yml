@@ -73,64 +73,64 @@ services:
 
 
 
-  memcached:
-    image: memcached:1.6.29
-    container_name: "memcached"
-    restart: always
-    networks:
-      - net
-    ports:
-      - 11211:11211
-    environment:
-      - MEMCACHED_MAX_MEMORY=64m  # Set the maximum memory usage
-      - MEMCACHED_THREADS=4       # Number of threads to use
-    logging:
-      driver: "json-file"
-      options:
-        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+  # memcached:
+  #   image: memcached:1.6.29
+  #   container_name: "memcached"
+  #   restart: always
+  #   networks:
+  #     - net
+  #   ports:
+  #     - 11211:11211
+  #   environment:
+  #     - MEMCACHED_MAX_MEMORY=64m  # Set the maximum memory usage
+  #     - MEMCACHED_THREADS=4       # Number of threads to use
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
 
-  tempo_init:
-    image: &tempoImage grafana/tempo:2.6.1
-    user: root
-    networks:
-      - net
-    entrypoint:
-      - "chown"
-      - "10001:10001"
-      - "/var/tempo"
-    volumes:
-      - tempo-data:/var/tempo
-    logging:
-      driver: "json-file"
-      options:
-        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+  # tempo_init:
+  #   image: &tempoImage grafana/tempo:2.6.1
+  #   user: root
+  #   networks:
+  #     - net
+  #   entrypoint:
+  #     - "chown"
+  #     - "10001:10001"
+  #     - "/var/tempo"
+  #   volumes:
+  #     - tempo-data:/var/tempo
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
 
-  tempo_srv:
-    image: *tempoImage
-    container_name: "tempo_srv"
-    hostname: "tempo_srv"
-    restart: always
-    networks:
-      - net
-    ports:
-      - 3200:3200   # tempo
-      - 14268:14268 # jaeger ingest
-      - 9095:9095   # tempo grpc
-      - 4317:4317   # otlp grpc
-      - 4318:4318   # otlp http
-      - 9411:9411   # zipkin
-    volumes:
-      - ./tempo/tempo.yml:/etc/tempo.yml
-      - tempo-data:/var/tempo
-    command:
-      - -config.file=/etc/tempo.yml
-    depends_on:
-      - tempo_init
-      - memcached
-    logging:
-      driver: "json-file"
-      options:
-        tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
+  # tempo_srv:
+  #   image: *tempoImage
+  #   container_name: "tempo_srv"
+  #   hostname: "tempo_srv"
+  #   restart: always
+  #   networks:
+  #     - net
+  #   ports:
+  #     - 3200:3200   # tempo
+  #     - 14268:14268 # jaeger ingest
+  #     - 9095:9095   # tempo grpc
+  #     - 14317:4317   # otlp grpc
+  #     - 14318:4318   # otlp http
+  #     - 9411:9411   # zipkin
+  #   volumes:
+  #     - ./tempo/tempo.yml:/etc/tempo.yml
+  #     - tempo-data:/var/tempo
+  #   command:
+  #     - -config.file=/etc/tempo.yml
+  #   depends_on:
+  #     - tempo_init
+  #     - memcached
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       tag: "{{.ImageName}}|{{.Name}}|{{.ImageFullID}}|{{.FullID}}"
 
 
 
@@ -143,8 +143,8 @@ services:
       - net
     ports:
       - 16686:16686 # jaeger
-      - 14317:4317   # otlp grpc
-      - 14318:4318   # otlp http
+      - 4317:4317   # otlp grpc
+      - 4318:4318   # otlp http
     logging:
       driver: "json-file"
       options:
