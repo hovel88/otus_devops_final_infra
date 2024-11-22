@@ -2,3 +2,5 @@
 
 network_load_balancer_ip: "{{ hostvars[groups['loadbalancer'][0]].ansible_host }}"
 monitor_host_ip: "{{ hostvars[groups['monitor'][0]].ansible_host }}"
+monitor_endpoint: monitor
+storage_endpoint: storage

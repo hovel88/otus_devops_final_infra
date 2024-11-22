@@ -1,37 +1,30 @@
-ssh_resources:
-  - name: bastion host
-    ssh: "${bastion_ssh}"
+{
+  "ssh_resources": {
+    "bastion_host": "${bastion_ssh}",
+    "monitor_host": "${monitor_ssh}",
+    "storage_host": "${storage_ssh}",
+    "master_1_node": "${master_1_ssh}",
+    "worker_1_node": "${worker_1_ssh}",
+    "worker_2_node": "${worker_2_ssh}"
+  },
 
-  - name: monitor host
-    ssh: "${monitor_ssh}"
+  "web_resources": {
+    "monitor_Grafana": "${monitor_grafana_url}",
+    "monitor_Alertmanager": "${monitor_alertmanager_url}",
+    "monitor_Prometheus": "${monitor_prometheus_url}",
+    "monitor_Jeager": "${monitor_jeager_url}",
+    "kubernetes_Dashboard": "${kubernetes_dashboard_url}",
+    "application_Front": "${app_front_url}"
+  },
 
-  - name: storage host
-    ssh: "${storage_ssh}"
+  "user_hosts": {
+    "bastion_host": "${bastion_user_host}",
+    "monitor_host": "${monitor_user_host}",
+    "storage_host": "${storage_user_host}",
+    "master_1_node": "${master_1_user_host}",
+    "worker_1_node": "${worker_1_user_host}",
+    "worker_2_node": "${worker_2_user_host}"
+  },
 
-  - name: master 1 node
-    ssh: "${master_1_ssh}"
-
-  - name: worker 1 node
-    ssh: "${worker_1_ssh}"
-
-  - name: worker 2 node
-    ssh: "${worker_2_ssh}"
-
-web_resources:
-  - name: monitor - Grafana
-    url: "${monitor_grafana_url}"
-
-  - name: monitor - Alertmanager
-    url: "${monitor_alertmanager_url}"
-
-  - name: monitor - Prometheus
-    url: "${monitor_prometheus_url}"
-
-  - name: monitor - Jeager
-    url: "${monitor_jeager_url}"
-
-  - name: kubernetes - Dashboard
-    url: "${kubernetes_dashboard_url}"
-
-  - name: application - Front
-    url: "${app_front_url}"
+  "kubernetes_domain": "${kubernetes_nlb_domain}"
+}
