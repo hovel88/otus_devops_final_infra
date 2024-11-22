@@ -32,7 +32,7 @@ module "infra_staging" {
     storage_host_platform_id            = "standard-v2"
     storage_host_cores                  = 2
     storage_host_memory                 = 1
-    storage_host_core_fraction          = 5
+    storage_host_core_fraction          = 20
     storage_host_ssh_keys               = "../ssh-keys-storage-host.txt"
     storage_host_cloud_init             = "../cloud-init-storage-host.yml"
 
@@ -42,7 +42,7 @@ module "infra_staging" {
     kuber_master_1_node_platform_id     = "standard-v2"
     kuber_master_1_node_cores           = 2
     kuber_master_1_node_memory          = 2
-    kuber_master_1_node_core_fraction   = 5
+    kuber_master_1_node_core_fraction   = 20
     kuber_master_1_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_master_1_node_cloud_init      = "../cloud-init-kuber-node.yml"
 
@@ -52,7 +52,7 @@ module "infra_staging" {
     kuber_worker_1_node_platform_id     = "standard-v2"
     kuber_worker_1_node_cores           = 2
     kuber_worker_1_node_memory          = 2
-    kuber_worker_1_node_core_fraction   = 5
+    kuber_worker_1_node_core_fraction   = 20
     kuber_worker_1_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_worker_1_node_cloud_init      = "../cloud-init-kuber-node.yml"
 
@@ -62,7 +62,7 @@ module "infra_staging" {
     kuber_worker_2_node_platform_id     = "standard-v2"
     kuber_worker_2_node_cores           = 2
     kuber_worker_2_node_memory          = 2
-    kuber_worker_2_node_core_fraction   = 5
+    kuber_worker_2_node_core_fraction   = 20
     kuber_worker_2_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_worker_2_node_cloud_init      = "../cloud-init-kuber-node.yml"
 }

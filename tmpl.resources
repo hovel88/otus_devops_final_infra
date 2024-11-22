@@ -17,8 +17,6 @@
     "application_Front": "${app_front_url}"
   },
 
-  "kubernetes_domain": "${kubernetes_nlb_domain}",
-
   "user_hosts": {
     "bastion_host": "${bastion_user_host}",
     "monitor_host": "${monitor_user_host}",
@@ -28,5 +26,5 @@
     "worker_2_node": "${worker_2_user_host}"
   },
 
-  "scp_options": "${scp_options}"
+  "kubernetes_domain": "${kubernetes_nlb_domain}"
 }

@@ -545,8 +545,6 @@ resource "local_file" "resource_urls_ini" {
         {
             kubernetes_nlb_domain = "${module.nlb_kuber_public_ip.address}.nip.io"
 
-            scp_options = "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -J bastion@${module.bastion_host.nat_ip_address}"
-
             bastion_user_host  = "bastion@${module.bastion_host.nat_ip_address}"
             monitor_user_host  = "monitor@${module.monitor_host.ip_address}"
             storage_user_host  = "storage@${module.storage_host.ip_address}"

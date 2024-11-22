@@ -12,7 +12,7 @@ module "infra_production" {
     bastion_host_platform_id            = "standard-v3"
     bastion_host_cores                  = 2
     bastion_host_memory                 = 2
-    bastion_host_core_fraction          = 20
+    bastion_host_core_fraction          = 50
     bastion_host_ssh_keys               = "../ssh-keys-bastion-host.txt"
     bastion_host_cloud_init             = "../cloud-init-bastion-host.yml"
 
@@ -22,7 +22,7 @@ module "infra_production" {
     monitor_host_platform_id            = "standard-v3"
     monitor_host_cores                  = 2
     monitor_host_memory                 = 2
-    monitor_host_core_fraction          = 20
+    monitor_host_core_fraction          = 50
     monitor_host_ssh_keys               = "../ssh-keys-monitor-host.txt"
     monitor_host_cloud_init             = "../cloud-init-monitor-host.yml"
 
@@ -32,7 +32,7 @@ module "infra_production" {
     storage_host_platform_id            = "standard-v3"
     storage_host_cores                  = 2
     storage_host_memory                 = 2
-    storage_host_core_fraction          = 20
+    storage_host_core_fraction          = 50
     storage_host_ssh_keys               = "../ssh-keys-storage-host.txt"
     storage_host_cloud_init             = "../cloud-init-storage-host.yml"
 
@@ -42,7 +42,7 @@ module "infra_production" {
     kuber_master_1_node_platform_id     = "standard-v3"
     kuber_master_1_node_cores           = 2
     kuber_master_1_node_memory          = 2
-    kuber_master_1_node_core_fraction   = 20
+    kuber_master_1_node_core_fraction   = 50
     kuber_master_1_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_master_1_node_cloud_init      = "../cloud-init-kuber-node.yml"
 
@@ -52,7 +52,7 @@ module "infra_production" {
     kuber_worker_1_node_platform_id     = "standard-v3"
     kuber_worker_1_node_cores           = 2
     kuber_worker_1_node_memory          = 2
-    kuber_worker_1_node_core_fraction   = 20
+    kuber_worker_1_node_core_fraction   = 50
     kuber_worker_1_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_worker_1_node_cloud_init      = "../cloud-init-kuber-node.yml"
 
@@ -62,7 +62,7 @@ module "infra_production" {
     kuber_worker_2_node_platform_id     = "standard-v3"
     kuber_worker_2_node_cores           = 2
     kuber_worker_2_node_memory          = 2
-    kuber_worker_2_node_core_fraction   = 20
+    kuber_worker_2_node_core_fraction   = 50
     kuber_worker_2_node_ssh_keys        = "../ssh-keys-kuber-node.txt"
     kuber_worker_2_node_cloud_init      = "../cloud-init-kuber-node.yml"
 }
